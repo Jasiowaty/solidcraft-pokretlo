@@ -1,0 +1,61 @@
+name: Build plugin
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust target
+        working-directory: crate
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup target add wasm32-unknown-unknown
+
+      - name: Run unit tests
+        working-directory: crate
+        run: cargo test
+
+      - name: Install wasm-tools
+        run: cargo install --locked wasm-tools
+
+      - name: Build and pack plugin
+        run: |
+          VERSION=$(jq -r .version pokretlo/plugin.json)
+          (cd crate && cargo build --release --target wasm32-unknown-unknown)
+          wasm-tools component new crate/target/wasm32-unknown-unknown/release/pokretlo.wasm -o pokretlo/pokretlo.wasm
+          zip_name="pokretlo-$VERSION.zip"
+          (cd pokretlo && zip -rq "../$zip_name" plugin.json pokretlo.wasm)
+          unzip -l "$zip_name"
+
+      - name: Download solidcraft-cli
+        env:
+          CLI_VERSION: 0.70.0
+          CLI_SHA256: 673912e367351a49bf4f58559508be53e22372fbb785bbdb9a438c5c567003ff
+        run: |
+          name="solidcraft-cli-$CLI_VERSION-linux-x86_64"
+          mkdir -p "$RUNNER_TEMP/solidcraft"
+          cd "$RUNNER_TEMP/solidcraft"
+          curl -fsSL --retry 3 -o cli.tar.gz "https://github.com/tangency-labs/solidcraft/releases/download/v$CLI_VERSION/$name.tar.gz"
+          echo "$CLI_SHA256  cli.tar.gz" | sha256sum -c -
+          tar -xzf cli.tar.gz
+          echo "SOLIDCRAFT_CLI=$RUNNER_TEMP/solidcraft/$name/solidcraft-cli" >> "$GITHUB_ENV"
+
+      - name: Check package
+        run: |
+          "$SOLIDCRAFT_CLI" plugin check pokretlo
+
+      - name: Upload built plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: pokretlo
+          path: pokretlo-*.zip
