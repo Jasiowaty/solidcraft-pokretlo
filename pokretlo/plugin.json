@@ -1,0 +1,81 @@
+{
+  "id": "pokretlo",
+  "name": "Pokrętło z podziałką",
+  "version": "0.1.0",
+  "min_host_version": "0.68.0",
+  "description": "Pierwsza wersja testowa wtyczki do tworzenia pokrętła (walca z otworem na oś).",
+  "capabilities": [
+    "commands@0.2"
+  ],
+  "runtime": {
+    "module": "pokretlo.wasm",
+    "commands": [
+      "inspect.measure",
+      "solid.cylinder",
+      "view.fit"
+    ],
+    "ribbon_groups": [
+      {
+        "label": "Pokrętło",
+        "entries": [
+          "pokretlo"
+        ]
+      }
+    ],
+    "entries": [
+      {
+        "name": "pokretlo",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Pokrętło (test bryły)",
+          "x-solidcraft-field-order": "declared",
+          "properties": {
+            "outer_diameter": {
+              "type": "number",
+              "title": "Średnica zewnętrzna",
+              "default": 50.0,
+              "minimum": 10.0,
+              "maximum": 300.0,
+              "x-solidcraft-section": "Wymiary",
+              "unit": "mm"
+            },
+            "bore_diameter": {
+              "type": "number",
+              "title": "Średnica otworu na oś (0 = brak)",
+              "default": 10.0,
+              "minimum": 0.0,
+              "maximum": 280.0,
+              "unit": "mm"
+            },
+            "width": {
+              "type": "number",
+              "title": "Szerokość pokrętła",
+              "default": 20.0,
+              "minimum": 5.0,
+              "maximum": 200.0,
+              "unit": "mm"
+            },
+            "axis": {
+              "type": "string",
+              "title": "Położenie osi",
+              "default": "z",
+              "oneOf": [
+                {
+                  "const": "z",
+                  "title": "Pionowo (oś Z)"
+                },
+                {
+                  "const": "x",
+                  "title": "Poziomo (oś X)"
+                }
+              ],
+              "x-solidcraft-section": "Orientacja"
+            }
+          },
+          "x-solidcraft-submit-label": "Utwórz pokrętło"
+        }
+      }
+    ]
+  }
+}
