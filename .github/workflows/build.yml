@@ -53,7 +53,7 @@ jobs:
       - name: Check package
         run: |
           "$SOLIDCRAFT_CLI" plugin check pokretlo
-          "$SOLIDCRAFT_CLI" skill solidcraft-modeling-guide reference.md
+          "$SOLIDCRAFT_CLI" skill solidcraft-modeling reference.md
       - name: Upload built plugin
         uses: actions/upload-artifact@v4
         with:
