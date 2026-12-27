@@ -174,7 +174,7 @@ mod component {
         let wanted_name = free_name("Pokretlo", &measure);
 
         let body_args = json!({
-            "base": [origin_x, 0.0, 0.0].map(round),
+            "base": [round(origin_x), 0.0, 0.0],
             "diameter": round(p.outer_diameter),
             "height": round(p.width),
             "axis": axis_vec,
